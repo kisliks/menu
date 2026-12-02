@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Belarusian Home Recipes | Simple &amp; Cozy Cooking</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Lora for warm cookbook headings -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FAF6F0; /* Warm cream parchment */
+            color: #2C241E; /* Deep warm espresso */
+        }
+        .font-serif-title {
+            font-family: 'Lora', serif;
+        }
+        /* GPU-accelerated smooth panel reveal */
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translate3d(0, 12px, 0);
+            }
+            to {
+                opacity: 1;
+                transform: translate3d(0, 0, 0);
+            }
+        }
+        .animate-panel {
+            animation: fadeSlideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            will-change: transform, opacity;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-amber-200 selection:text-stone-900">
+
+    <!-- Warm Cozy Header -->
+    <header class="bg-[#FFFDF9]/90 border-b border-amber-900/10 sticky top-0 z-20 backdrop-blur-md">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 sm:py-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <!-- Rustic Wheat & Bowl Emblem -->
+                <div class="w-10 h-10 rounded-2xl bg-amber-600/15 border border-amber-700/20 flex items-center justify-center text-amber-800 shrink-0">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 11h18a9 9 0 0 1-18 0Z"/>
+                        <path d="M7 21h10"/>
+                        <path d="M12 3v4"/>
+                        <path d="M8 5l1.5 2.5"/>
+                        <path d="M16 5l-1.5 2.5"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-serif-title text-2xl sm:text-3xl font-bold text-[#2C241E] tracking-tight">
+                        Belarusian <span class="text-amber-700">Recipes</span>
+                    </h1>
+                    <p class="text-xs sm:text-sm text-stone-500">Easy homemade food in simple words</p>
+                </div>
+            </div>
+
+            <!-- Quick Recipe Switcher Pills -->
+            <nav aria-label="Recipe switcher" class="flex items-center gap-1.5 bg-amber-900/5 p-1.5 rounded-2xl border border-amber-900/10 w-full sm:w-auto justify-center">
+                <button type="button" onclick="selectRecipe('draniki')" id="tab-draniki" class="tab-btn flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200">
+                    Draniki
+                </button>
+                <button type="button" onclick="selectRecipe('syrniki')" id="tab-syrniki" class="tab-btn flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200">
+                    Syrniki
+                </button>
+                <button type="button" onclick="selectRecipe('babka')" id="tab-babka" class="tab-btn flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200">
+                    Babka
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Cookbook Workspace -->
+    <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 flex-grow">
+
+        <!-- 3-Card Visual Overview Grid -->
+        <section aria-label="Choose a dish" class="mb-10">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                <!-- Cards rendered by JS -->
+                <div id="recipe-cards-row" class="contents"></div>
+            </div>
+        </section>
+
+        <!-- Active Recipe Detail Sheet -->
+        <section id="recipe-detail-container" aria-live="polite" class="bg-[#FFFDF9] rounded-3xl border border-amber-900/15 shadow-xl shadow-amber-950/5 overflow-hidden">
+            <!-- Detailed recipe rendered dynamically by JS -->
+        </section>
+
+    </main>
+
+    <!-- Friendly Toast Notification -->
+    <div id="toast-banner" class="fixed bottom-5 right-5 left-5 sm:left-auto sm:w-80 bg-[#2C241E] text-[#FAF6F0] rounded-2xl px-4 py-3.5 shadow-2xl transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none z-50 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+            <p id="toast-message" class="text-sm font-medium">All ingredients ready!</p>
+        </div>
+    </div>
+
+    <!-- Recipe Data & Interactive Logic -->
+    <script>
+        const recipes = [
+            {
+                id: 'draniki',
+                name: 'Draniki',
+                englishName: 'Crispy Potato Pancakes',
+                badge: 'Classic Favorite',
+                prepTime: '15 mins',
+                cookTime: '15 mins',
+                servings: '3–4 people',
+                image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSX8--0uKI9WA1WFAkAjPKIczsqJvqG_QWR9ABuUHVPDlNqAqlkcrdACgBODXW3xrVOeorZRJNHespFtuLOPM6VQOjWlQ5yowoI-LcYjuI&s=10',
+                description: 'Golden, crispy potato pancakes that are soft inside. The most famous dish in Belarus, best eaten hot with cool sour cream.',
+                ingredients: [
+                    '6 medium potatoes, peeled',
+                    '1 small yellow onion',
+                    '1 large egg',
+                    '2 tablespoons plain flour',
+                    '1/2 teaspoon salt',
+                    'Vegetable oil for frying',
+                    'Sour cream for serving'
+                ],
+                steps: [
+                    'Wash and peel the potatoes and the onion.',
+                    'Grate the potatoes and onion finely into a big bowl. Grating the onion keeps the potatoes bright and golden.',
+                    'Squeeze out extra water from the potato mix using your hands or a clean spoon.',
+                    'Add the egg, flour, and salt. Mix well until smooth.',
+                    'Heat 2 tablespoons of oil in a frying pan on medium heat.',
+                    'Spoon small round pancakes into the pan. Fry for 3–4 minutes on each side until crispy and brown.',
+                    'Serve warm right away with cold sour cream on top.'
+                ]
+            },
+            {
+                id: 'syrniki',
+                name: 'Syrniki',
+                englishName: 'Sweet Cottage Cheese Pancakes',
+                badge: 'Sweet Breakfast',
+                prepTime: '10 mins',
+                cookTime: '12 mins',
+                servings: '2–3 people',
+                image: 'https://klopotenko.com/wp-content/uploads/2020/06/syrniki_klassicheskie_siteweb.jpg?v=1720549590',
+                description: 'Soft, tender pan-fried cakes made from farmer cheese. Lightly sweet, golden outside, and wonderful with berries, honey, or sour cream.',
+                ingredients: [
+                    '400 g dry farmer cheese (tvorog)',
+                    '1 large egg',
+                    '2 tablespoons sugar',
+                    '1 teaspoon vanilla sugar',
+                    '3 tablespoons plain flour (plus extra for dusting)',
+                    'Pinch of salt',
+                    'Butter or oil for frying'
+                ],
+                steps: [
+                    'Put the farmer cheese in a bowl and mash it with a fork until smooth with no big lumps.',
+                    'Add the egg, sugar, vanilla sugar, and a pinch of salt. Stir everything together.',
+                    'Add 3 tablespoons of flour and mix gently to form a soft dough.',
+                    'Sprinkle flour on your table. Roll the dough into a thick log and cut it into 6–8 equal pieces.',
+                    'Shape each piece into a neat round patty and lightly coat both sides with flour.',
+                    'Melt butter or oil in a pan over low-medium heat. Cook the syrniki for 3–4 minutes per side until golden brown.',
+                    'Serve warm with sour cream, jam, honey, or fresh berries.'
+                ]
+            },
+            {
+                id: 'babka',
+                name: 'Babka',
+                englishName: 'Baked Potato & Bacon Pie',
+                badge: 'Hearty Oven Dish',
+                prepTime: '20 mins',
+                cookTime: '50 mins',
+                servings: '4–6 people',
+                image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcReVdo8cNBYGiQPgTce1kVfmoXrWADnhccmIvK2aeQF78U6HwXWdIiN3_WcDagbZhysz26HbJWXKh9pHPfqQtwwJUjjvxp1_7RR_Ma8pc4&s=10',
+                description: 'A cozy, oven-baked potato casserole with crispy bacon and sweet fried onions. Crunchy on top and tender inside.',
+                ingredients: [
+                    '1 kg potatoes, peeled',
+                    '200 g smoked bacon or pork belly, diced',
+                    '2 medium onions, finely chopped',
+                    '2 tablespoons sour cream',
+                    '1 egg',
+                    '1 teaspoon salt and a pinch of black pepper',
+                    '1 tablespoon butter for the baking dish'
+                ],
+                steps: [
+                    'Turn on your oven to 190°C (375°F) so it gets hot.',
+                    'Fry the diced bacon in a pan until crispy. Add the chopped onions and cook for 5 minutes until soft and golden.',
+                    'Grate the peeled potatoes finely into a large bowl and drain off a little extra liquid.',
+                    'Stir the warm bacon, onions, egg, sour cream, salt, and pepper into the grated potatoes.',
+                    'Rub a baking dish with butter and pour the potato mixture inside. Smooth the top with a spoon.',
+                    'Bake in the oven for 45–50 minutes until the top is deep golden brown and crispy.',
+                    'Let it cool for 5 minutes, cut into squares, and enjoy with sour cream or cold milk.'
+                ]
+            }
+        ];
+
+        // Track currently selected recipe and checked ingredients per recipe
+        let currentRecipeId = 'draniki';
+        const checkedIngredients = {
+            draniki: new Set(),
+            syrniki: new Set(),
+            babka: new Set()
+        };
+        let toastTimer = null;
+
+        // Render the 3 top preview cards
+        function renderCards() {
+            const container = document.getElementById('recipe-cards-row');
+            container.innerHTML = recipes.map(recipe => {
+                const isSelected = recipe.id === currentRecipeId;
+                return `
+                    <article 
+                        onclick="selectRecipe('${recipe.id}')"
+                        role="button"
+                        tabindex="0"
+                        onkeydown="if(event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectRecipe('${recipe.id}'); }"
+                        class="group cursor-pointer rounded-2xl bg-[#FFFDF9] border transition-all duration-300 ease-out overflow-hidden flex flex-col ${
+                            isSelected 
+                            ? 'border-amber-600 ring-2 ring-amber-600/30 shadow-lg shadow-amber-900/10 -translate-y-1' 
+                            : 'border-amber-900/15 hover:border-amber-500/60 hover:-translate-y-1 shadow-sm'
+                        }"
+                    >
+                        <div class="relative h-44 sm:h-48 w-full overflow-hidden bg-amber-100">
+                            <img 
+                                src="${recipe.image}" 
+                                alt="${recipe.name} - ${recipe.englishName}"
+                                class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                                onerror="this.onerror=null; this.src='https://placehold.co/600x400/F5E6D3/78350F?text=${encodeURIComponent(recipe.name)}';"
+                            >
+                            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-xs font-semibold bg-[#FFFDF9]/95 text-amber-900 shadow-sm backdrop-blur-sm">
+                                ${recipe.badge}
+                            </span>
+                        </div>
+                        <div class="p-4 flex-grow flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between gap-2">
+                                    <h2 class="font-serif-title text-xl font-bold text-[#2C241E] group-hover:text-amber-700 transition-colors">
+                                        ${recipe.name}
+                                    </h2>
+                                    <span class="text-xs font-medium text-stone-500 bg-amber-900/5 px-2 py-0.5 rounded-md">
+                                        ${recipe.cookTime}
+                                    </span>
+                                </div>
+                                <p class="text-xs text-stone-500 mt-0.5">${recipe.englishName}</p>
+                            </div>
+                            <div class="mt-3 pt-2.5 border-t border-amber-900/10 flex items-center justify-between text-xs font-semibold">
+                                <span class="${isSelected ? 'text-amber-700' : 'text-stone-500 group-hover:text-amber-700'}">
+                                    ${isSelected ? 'Viewing Recipe' : 'Read Recipe'}
+                                </span>
+                                <span class="text-amber-700 transition-transform duration-200 group-hover:translate-x-1">&rarr;</span>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            // Update header pill styles
+            recipes.forEach(r => {
+                const btn = document.getElementById(`tab-${r.id}`);
+                if (!btn) return;
+                if (r.id === currentRecipeId) {
+                    btn.className = 'tab-btn flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 bg-amber-700 text-white shadow-sm';
+                } else {
+                    btn.className = 'tab-btn flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 text-stone-600 hover:text-amber-800 hover:bg-amber-900/5';
+                }
+            });
+        }
+
+        // Render the full active recipe sheet
+        function renderRecipeDetail() {
+            const recipe = recipes.find(r => r.id === currentRecipeId);
+            if (!recipe) return;
+
+            const checkedSet = checkedIngredients[recipe.id];
+            const totalCount = recipe.ingredients.length;
+            const checkedCount = checkedSet.size;
+
+            const detailContainer = document.getElementById('recipe-detail-container');
+            detailContainer.innerHTML = `
+                <div class="animate-panel">
+                    <!-- Hero Top Split -->
+                    <div class="grid grid-cols-1 md:grid-cols-12 border-b border-amber-900/10">
+                        <div class="md:col-span-5 h-64 sm:h-72 md:h-auto relative bg-amber-100">
+                            <img 
+                                src="${recipe.image}" 
+                                alt="${recipe.name}"
+                                class="w-full h-full object-cover"
+                                onerror="this.onerror=null; this.src='https://placehold.co/800x600/F5E6D3/78350F?text=${encodeURIComponent(recipe.name)}';"
+                            >
+                        </div>
+                        <div class="md:col-span-7 p-6 sm:p-8 flex flex-col justify-center bg-gradient-to-br from-[#FFFDF9] to-[#FAF3E8]">
+                            <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-700 mb-2">
+                                <span>Traditional Belarusian Dish</span>
+                                <span>&bull;</span>
+                                <span>${recipe.badge}</span>
+                            </div>
+                            <h2 class="font-serif-title text-3xl sm:text-4xl font-bold text-[#2C241E]">
+                                ${recipe.name}
+                            </h2>
+                            <p class="text-base sm:text-lg font-medium text-amber-800/90 mt-1">
+                                ${recipe.englishName}
+                            </p>
+                            <p class="text-sm sm:text-base text-stone-600 leading-relaxed mt-4">
+                                ${recipe.description}
+                            </p>
+
+                            <!-- Quick Info Pills -->
+                            <div class="grid grid-cols-3 gap-3 mt-6 pt-5 border-t border-amber-900/10">
+                                <div class="bg-[#FFFDF9] rounded-xl p-3 border border-amber-900/10 text-center">
+                                    <span class="block text-[11px] uppercase tracking-wider text-stone-400 font-semibold">Prep Time</span>
+                                    <span class="block text-sm sm:text-base font-bold text-[#2C241E] mt-0.5">${recipe.prepTime}</span>
+                                </div>
+                                <div class="bg-[#FFFDF9] rounded-xl p-3 border border-amber-900/10 text-center">
+                                    <span class="block text-[11px] uppercase tracking-wider text-stone-400 font-semibold">Cook Time</span>
+                                    <span class="block text-sm sm:text-base font-bold text-[#2C241E] mt-0.5">${recipe.cookTime}</span>
+                                </div>
+                                <div class="bg-[#FFFDF9] rounded-xl p-3 border border-amber-900/10 text-center">
+                                    <span class="block text-[11px] uppercase tracking-wider text-stone-400 font-semibold">Servings</span>
+                                    <span class="block text-sm sm:text-base font-bold text-[#2C241E] mt-0.5">${recipe.servings}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ingredients & Cooking Steps Grid -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 p-6 sm:p-8 gap-8 sm:gap-10">
+                        
+                        <!-- Left Column: Interactive Ingredients Checklist -->
+                        <div class="lg:col-span-5">
+                            <div class="bg-[#FAF6F0] rounded-2xl p-5 sm:p-6 border border-amber-900/10">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="font-serif-title text-xl font-bold text-[#2C241E]">
+                                        Ingredients
+                                    </h3>
+                                    <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-700/10 text-amber-800">
+                                        ${checkedCount}/${totalCount} ready
+                                    </span>
+                                </div>
+                                <p class="text-xs text-stone-500 mb-4">Tap an item when you have it on your table:</p>
+                                
+                                <ul class="space-y-2.5">
+                                    ${recipe.ingredients.map((item, index) => {
+                                        const isChecked = checkedSet.has(index);
+                                        return `
+                                            <li>
+                                                <label class="flex items-start gap-3 p-2.5 rounded-xl cursor-pointer transition-colors ${isChecked ? 'bg-emerald-900/5 text-stone-400' : 'bg-[#FFFDF9] hover:bg-amber-50/80 text-[#2C241E]'} border border-amber-900/10">
+                                                    <input 
+                                                        type="checkbox" 
+                                                        ${isChecked ? 'checked' : ''} 
+                                                        onchange="toggleIngredient('${recipe.id}', ${index})"
+                                                        class="mt-0.5 w-4 h-4 rounded border-amber-400 text-amber-700 focus:ring-amber-600 cursor-pointer accent-amber-700"
+                                                    >
+                                                    <span class="text-sm leading-snug select-none ${isChecked ? 'line-through' : ''}">
+                                                        ${item}
+                                                    </span>
+                                                </label>
+                                            </li>
+                                        `;
+                                    }).join('')}
+                                </ul>
+
+                                ${checkedCount > 0 ? `
+                                    <button 
+                                        type="button" 
+                                        onclick="resetIngredients('${recipe.id}')"
+                                        class="mt-4 w-full py-2 text-xs font-semibold text-amber-800 hover:text-amber-950 bg-amber-900/5 hover:bg-amber-900/10 rounded-xl transition-colors"
+                                    >
+                                        Clear checkmarks
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Step-by-Step Simple Instructions -->
+                        <div class="lg:col-span-7">
+                            <h3 class="font-serif-title text-xl sm:text-2xl font-bold text-[#2C241E] mb-5">
+                                How to Cook Step by Step
+                            </h3>
+                            <ol class="space-y-4">
+                                ${recipe.steps.map((step, idx) => `
+                                    <li class="flex items-start gap-4 p-4 rounded-2xl bg-[#FAF6F0]/60 border border-amber-900/10">
+                                        <span class="w-7 h-7 rounded-full bg-amber-700 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                                            ${idx + 1}
+                                        </span>
+                                        <p class="text-sm sm:text-base text-[#2C241E] leading-relaxed">
+                                            ${step}
+                                        </p>
+                                    </li>
+                                `).join('')}
+                            </ol>
+                        </div>
+
+                    </div>
+                </div>
+            `;
+        }
+
+        // Switch active recipe
+        function selectRecipe(id) {
+            currentRecipeId = id;
+            renderCards();
+            renderRecipeDetail();
+        }
+
+        // Check or uncheck an ingredient
+        function toggleIngredient(recipeId, index) {
+            const set = checkedIngredients[recipeId];
+            if (set.has(index)) {
+                set.delete(index);
+            } else {
+                set.add(index);
+            }
+            renderRecipeDetail();
+
+            const recipe = recipes.find(r => r.id === recipeId);
+            if (recipe && set.size === recipe.ingredients.length) {
+                showToast(`All ingredients for ${recipe.name} are ready!`);
+            }
+        }
+
+        // Reset ingredient checkmarks for a recipe
+        function resetIngredients(recipeId) {
+            checkedIngredients[recipeId].clear();
+            renderRecipeDetail();
+        }
+
+        // Show friendly non-blocking toast message
+        function showToast(msg) {
+            const banner = document.getElementById('toast-banner');
+            const text = document.getElementById('toast-message');
+            text.textContent = msg;
+
+            banner.classList.remove('translate-y-24', 'opacity-0');
+            banner.classList.add('translate-y-0', 'opacity-100');
+
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                banner.classList.remove('translate-y-0', 'opacity-100');
+                banner.classList.add('translate-y-24', 'opacity-0');
+            }, 3000);
+        }
+
+        // Initialize page on load
+        window.addEventListener('DOMContentLoaded', () => {
+            renderCards();
+            renderRecipeDetail();
+        });
+    </script>
+</body>
+</html>
